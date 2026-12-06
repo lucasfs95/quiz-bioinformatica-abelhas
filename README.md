@@ -1,13 +1,13 @@
 # Quiz de Bioinformática, Clima e Abelhas
 
-Recurso didático interativo para a atividade de intervenção pedagógica.
+Recurso didático interativo para uma intervenção pedagógica sobre bases de dados biológicos, bioinformática, clima e abelhas sem ferrão.
 
 ## Acesso ao quiz
 
-Após a ativação do GitHub Pages, o quiz poderá ser acessado pela página inicial do site e pelo arquivo `quiz.html`.
+A página principal e a rota `quiz.html` apresentam o mesmo quiz interativo. O endereço público será informado após a primeira publicação bem-sucedida no GitHub Pages.
 
 ## Publicação
 
-O GitHub Actions descompacta o arquivo-fonte `quiz.html.gz.b64`, gera `index.html` e `quiz.html`, e publica ambos no GitHub Pages.
+O fluxo em `.github/workflows/pages.yml` gera os arquivos HTML e publica o site no GitHub Pages a cada atualização da branch `main`.
 
-O quiz foi preparado para funcionar diretamente no navegador, sem instalação de programas ou coleta de dados pessoais.
+O quiz funciona diretamente no navegador, sem instalação de programas.
