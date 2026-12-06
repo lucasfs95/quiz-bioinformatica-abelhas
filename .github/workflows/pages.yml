@@ -22,12 +22,13 @@ jobs:
       - name: Baixar arquivos do repositório
         uses: actions/checkout@v4
 
-      - name: Gerar as páginas HTML
+      - name: Gerar páginas e pacote offline
         run: |
           python - <<'PY'
           import base64
           import gzip
           from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
 
           source = Path("quiz.html.gz.b64")
           compressed = base64.b64decode(source.read_text(encoding="utf-8"))
@@ -35,8 +36,18 @@ jobs:
 
           output = Path("_site")
           output.mkdir(exist_ok=True)
+
+          # Páginas para visualização online.
           (output / "index.html").write_bytes(html)
           (output / "quiz.html").write_bytes(html)
+
+          # Arquivo HTML autônomo e pacote compactado para download.
+          html_name = "Quiz_Bioinformatica_Clima_Abelhas_ALEATORIO_AJUSTADO.html"
+          html_path = output / html_name
+          html_path.write_bytes(html)
+
+          with ZipFile(output / "quiz-offline.zip", "w", ZIP_DEFLATED) as package:
+              package.write(html_path, arcname=html_name)
           PY
 
       - name: Enviar arquivos para publicação
