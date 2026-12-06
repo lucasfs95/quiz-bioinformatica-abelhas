@@ -1,0 +1,59 @@
+name: Publicar quiz no GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar arquivos do repositório
+        uses: actions/checkout@v4
+
+      - name: Preparar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Gerar as páginas HTML
+        run: |
+          python - <<'PY'
+          import base64
+          import gzip
+          from pathlib import Path
+
+          source = Path("quiz.html.gz.b64")
+          compressed = base64.b64decode(source.read_text(encoding="utf-8"))
+          html = gzip.decompress(compressed)
+
+          output = Path("_site")
+          output.mkdir(exist_ok=True)
+          (output / "index.html").write_bytes(html)
+          (output / "quiz.html").write_bytes(html)
+          PY
+
+      - name: Enviar arquivos para publicação
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publicar site
+        id: deployment
+        uses: actions/deploy-pages@v4
